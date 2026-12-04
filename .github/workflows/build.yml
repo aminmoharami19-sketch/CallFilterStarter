@@ -12,8 +12,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract project
-        run: unzip CallFilterStarter.zip -d project
-
+        run: run: unzip CallFilterStarter-fixed.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
