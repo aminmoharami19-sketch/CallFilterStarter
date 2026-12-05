@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -8,24 +9,61 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
       - name: Extract project
         run: unzip CallFilterStarter-fixed.zip -d project
-      - uses: actions/setup-java@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      - name: Fix Java and Kotlin compatibility
+        run: |
+          cat > project/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+              id 'org.jetbrains.kotlin.android'
+          }
+
+          android {
+              namespace 'com.example.callfilter'
+              compileSdk 35
+
+              defaultConfig {
+                  applicationId 'com.example.callfilter'
+                  minSdk 29
+                  targetSdk 35
+                  versionCode 1
+                  versionName '0.1'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = '17'
+              }
+          }
+          EOF
 
       - name: Build APK
         run: gradle -p project assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: CallFilter-debug
           path: project/app/build/outputs/apk/debug/app-debug.apk
